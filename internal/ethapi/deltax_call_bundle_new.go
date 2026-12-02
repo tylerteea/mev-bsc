@@ -212,7 +212,7 @@ func (s *BundleAPI) CallBundleCheckAndPoolPairState(ctx context.Context, args Ca
 
 	// Setup the gas pool (also for unmetered requests)
 	// and apply the message.
-	gp := new(core.GasPool).AddGas(math.MaxUint64)
+	gp := core.NewGasPool(math.MaxUint64)
 
 	var results []*SimulateBundleResultNew
 

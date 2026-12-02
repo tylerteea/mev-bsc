@@ -357,7 +357,7 @@ func workerPanMemeEoa(
 		result[reasonString] = err.Error()
 		return result
 	}
-	gasPool := new(core.GasPool).AddGas(math.MaxUint64)
+	gasPool := core.NewGasPool(math.MaxUint64)
 	victimTxCallResult, victimTxCallErr := core.ApplyMessage(vmEnv, victimTxMsg, gasPool)
 
 	victimCostTime := time.Since(victimStartTime).Milliseconds()

@@ -465,7 +465,7 @@ func workerFinal(
 		result[reasonString] = err.Error()
 		return result
 	}
-	gasPool := new(core.GasPool).AddGas(math.MaxUint64)
+	gasPool := core.NewGasPool(math.MaxUint64)
 	victimTxCallResult, victimTxCallErr := core.ApplyMessage(vmEnv, victimTxMsg, gasPool)
 
 	if victimTxCallErr != nil {
@@ -577,7 +577,7 @@ func worker(
 	if err != nil {
 		return nil, err
 	}
-	gasPool := new(core.GasPool).AddGas(math.MaxUint64)
+	gasPool := core.NewGasPool(math.MaxUint64)
 	victimTxCallResult, victimTxCallErr := core.ApplyMessage(vmEnv, victimMsg, gasPool)
 
 	if victimTxCallErr != nil {

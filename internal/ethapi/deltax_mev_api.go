@@ -102,7 +102,7 @@ func (s *BlockChainAPI) GetCompactBlock(ctx context.Context, blockNrOrHash rpc.B
 
 // multicall makes multiple eth_calls, on one state set by the provided block and overrides.
 // returns an array of results [{data: 0x...}], and errors per call tx. the entire call fails if the requested state couldnt be found or overrides failed to be applied
-func (s *BlockChainAPI) Multicall(ctx context.Context, txs []TransactionArgs, blockNrOrHash rpc.BlockNumberOrHash, overrides *StateOverride) ([]map[string]interface{}, error) {
+func (s *BlockChainAPI) Multicall(ctx context.Context, txs []TransactionArgs, blockNrOrHash rpc.BlockNumberOrHash, overrides *override.StateOverride) ([]map[string]interface{}, error) {
 	results := []map[string]interface{}{}
 	state, header, err := s.b.StateAndHeaderByNumberOrHash(ctx, blockNrOrHash)
 	if state == nil || err != nil {
@@ -156,7 +156,7 @@ func DoSingleMulticall(ctx context.Context, b Backend, args TransactionArgs, sta
 	})
 
 	// Execute the message.
-	gp := new(core.GasPool).AddGas(math.MaxUint64)
+	gp := core.NewGasPool(math.MaxUint64)
 	result, err := core.ApplyMessage(evm, msg, gp)
 	if err := state.Error(); err != nil {
 		return map[string]interface{}{
@@ -382,7 +382,7 @@ func applyTransactionWithResult(msg *core.Message, gp *core.GasPool, statedb *st
 	// Merge the tx-local access event into the "block-local" one, in order to collect
 
 	// all values, so that the witness can be built.
-	if statedb.Database().TrieDB().IsVerkle() {
+	if statedb.Database().Type().Is(state.TypeUBT) {
 		statedb.AccessEvents().Merge(evm.AccessEvents)
 	}
 

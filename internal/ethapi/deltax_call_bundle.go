@@ -31,18 +31,18 @@ import (
 
 // CallBundleArgs represents the arguments for a call.
 type CallBundleArgs struct {
-	Txs                    []hexutil.Bytes       `json:"txs"`
-	BlockNumber            rpc.BlockNumber       `json:"blockNumber"`
-	StateBlockNumberOrHash rpc.BlockNumberOrHash `json:"stateBlockNumber"`
-	Coinbase               *string               `json:"coinbase"`
-	Timestamp              *uint64               `json:"timestamp"`
-	Timeout                *int64                `json:"timeout"`
-	GasLimit               *uint64               `json:"gasLimit"`
-	Difficulty             *big.Int              `json:"difficulty"`
-	SimulationLogs         bool                  `json:"simulationLogs"`
-	StateOverrides         *StateOverride        `json:"stateOverrides"`
-	BaseFee                *big.Int              `json:"baseFee"`
-	ReqId                  string                `json:"reqId"`
+	Txs                    []hexutil.Bytes         `json:"txs"`
+	BlockNumber            rpc.BlockNumber         `json:"blockNumber"`
+	StateBlockNumberOrHash rpc.BlockNumberOrHash   `json:"stateBlockNumber"`
+	Coinbase               *string                 `json:"coinbase"`
+	Timestamp              *uint64                 `json:"timestamp"`
+	Timeout                *int64                  `json:"timeout"`
+	GasLimit               *uint64                 `json:"gasLimit"`
+	Difficulty             *big.Int                `json:"difficulty"`
+	SimulationLogs         bool                    `json:"simulationLogs"`
+	StateOverrides         *override.StateOverride `json:"stateOverrides"`
+	BaseFee                *big.Int                `json:"baseFee"`
+	ReqId                  string                  `json:"reqId"`
 }
 
 // CallBundle will simulate a bundle of transactions at the top of a given block
@@ -150,7 +150,7 @@ func (s *BundleAPI) CallBundle(ctx context.Context, args CallBundleArgs) (map[st
 
 	// Setup the gas pool (also for unmetered requests)
 	// and apply the message.
-	gp := new(core.GasPool).AddGas(math.MaxUint64)
+	gp := core.NewGasPool(math.MaxUint64)
 
 	results := []map[string]interface{}{}
 
@@ -368,7 +368,7 @@ func (s *BundleAPI) CallBundleCheckBalance(ctx context.Context, args CallBundleC
 
 	// Setup the gas pool (also for unmetered requests)
 	// and apply the message.
-	gp := new(core.GasPool).AddGas(math.MaxUint64)
+	gp := core.NewGasPool(math.MaxUint64)
 
 	results := []map[string]interface{}{}
 
@@ -651,7 +651,7 @@ func (s *BundleAPI) CallBundleCheckBalanceAndAccessList(ctx context.Context, arg
 
 	// Setup the gas pool (also for unmetered requests)
 	// and apply the message.
-	gp := new(core.GasPool).AddGas(math.MaxUint64)
+	gp := core.NewGasPool(math.MaxUint64)
 
 	results := []map[string]interface{}{}
 
@@ -987,7 +987,7 @@ func accessListNew(ctx context.Context, b Backend, blockNrOrHash rpc.BlockNumber
 		if msg.BlobGasFeeCap != nil && msg.BlobGasFeeCap.BitLen() == 0 {
 			evm.Context.BlobBaseFee = new(big.Int)
 		}
-		res, err := core.ApplyMessage(evm, msg, new(core.GasPool).AddGas(msg.GasLimit))
+		res, err := core.ApplyMessage(evm, msg, core.NewGasPool(msg.GasLimit))
 		if err != nil {
 			log.Info("accessList_5", "block_num", blockNrOrHash.BlockNumber.Int64(), "data", common.Bytes2Hex(args.data()), "to", args.To.Hex(), "err", err)
 			return nil, 0, nil, fmt.Errorf("failed to apply transaction: %v err: %v", args.ToTransaction(types.LegacyTxType).Hash(), err)
